@@ -49,7 +49,11 @@ export const Route = createFileRoute('/api/realtime/pages/$pageId')({
         const id = getRuntimeEnv().PAGE_DOC.idFromName(pageId)
         const stub = getRuntimeEnv().PAGE_DOC.get(id)
 
-        return stub.fetch(new Request(request, { headers }))
+        const response = await stub.fetch(new Request(request, { headers }))
+
+        // Durable Object response headers are immutable. Give Start writable
+        // headers for session cookies while retaining the 101 and its WebSocket.
+        return new Response(response.body, response)
       },
     },
   },
